@@ -25,7 +25,7 @@ export function RiskAreaChart({ data }: Props) {
     }
 
     return (
-        <div className="w-full h-full">
+        <div className="w-full" style={{ height: 200 }}>
             <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
                 <AreaChart
                     data={formattedData}

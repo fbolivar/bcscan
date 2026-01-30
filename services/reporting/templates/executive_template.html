@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SENTINEL | Executive Intelligence Report</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap');
+
+        :root {
+            --bg-base: #020617;
+            --bg-panel: rgba(15, 23, 42, 0.6);
+            --accent-primary: #22d3ee;
+            /* Cyan */
+            --accent-secondary: #db2777;
+            /* Magenta */
+            --accent-success: #10b981;
+            --accent-warning: #f59e0b;
+            --text-heading: #f8fafc;
+            --text-body: #94a3b8;
+            --border: rgba(255, 255, 255, 0.08);
+            --glow: 0 0 15px rgba(34, 211, 238, 0.2);
+        }
+
+        @media print {
+            body {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                background-color: var(--bg-base) !important;
+            }
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-base);
+            color: var(--text-body);
+            font-size: 14px;
+            overflow-x: hidden;
+        }
+
+        .page {
+            width: 210mm;
+            min-height: 297mm;
+            padding: 25mm 20mm;
+            margin: auto;
+            background: var(--bg-base);
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Abstract Tech Background Scanline */
+        .page::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0.2;
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 50px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 20px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+        }
+
+        .brand-text {
+            font-weight: 800;
+            font-size: 20px;
+            letter-spacing: -0.5px;
+            color: var(--text-heading);
+            text-transform: uppercase;
+        }
+
+        .telemetry {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            text-align: right;
+            line-height: 1.4;
+            color: var(--accent-primary);
+        }
+
+        .hero-title {
+            margin-bottom: 60px;
+        }
+
+        h1 {
+            font-size: 54px;
+            font-weight: 800;
+            letter-spacing: -3px;
+            color: var(--text-heading);
+            line-height: 0.9;
+            text-transform: uppercase;
+        }
+
+        .hero-sub {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 12px;
+            color: var(--accent-secondary);
+            margin-top: 15px;
+            text-transform: uppercase;
+            letter-spacing: 5px;
+        }
+
+        .main-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-bottom: 60px;
+        }
+
+        .glass-panel {
+            background: var(--bg-panel);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .glass-panel::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--accent-primary);
+        }
+
+        .panel-label {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-body);
+            margin-bottom: 10px;
+        }
+
+        .panel-value {
+            font-size: 42px;
+            font-weight: 800;
+            color: var(--text-heading);
+            font-family: 'JetBrains Mono', monospace;
+            line-height: 1;
+        }
+
+        .panel-desc {
+            font-size: 9px;
+            margin-top: 8px;
+            color: var(--accent-primary);
+            text-transform: uppercase;
+        }
+
+        .magenta-accent::before {
+            background: var(--accent-secondary);
+        }
+
+        .magenta-accent .panel-desc {
+            color: var(--accent-secondary);
+        }
+
+        .ai-summary {
+            margin-bottom: 60px;
+            position: relative;
+        }
+
+        .ai-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            font-weight: 800;
+            font-size: 16px;
+            color: var(--accent-primary);
+            text-transform: uppercase;
+        }
+
+        .ai-content {
+            font-size: 16px;
+            line-height: 1.6;
+            color: #d1d5db;
+            padding: 40px;
+            border-radius: 24px;
+            background: linear-gradient(135deg, rgba(34, 211, 238, 0.05) 0%, rgba(219, 39, 119, 0.05) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 25px;
+            border-left: 5px solid var(--accent-primary);
+            padding-left: 20px;
+        }
+
+        .section-header h2 {
+            font-size: 22px;
+            color: var(--text-heading);
+            text-transform: uppercase;
+            letter-spacing: -0.5px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            font-size: 9px;
+            text-transform: uppercase;
+            padding: 12px 15px;
+            color: #64748b;
+            border-bottom: 2px solid var(--border);
+        }
+
+        td {
+            padding: 16px 15px;
+            border-bottom: 1px solid var(--border);
+            font-size: 13px;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .critical {
+            background: rgba(219, 39, 119, 0.15);
+            color: #f472b6;
+            border: 1px solid rgba(219, 39, 119, 0.3);
+        }
+
+        .secure {
+            background: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .footer {
+            position: absolute;
+            bottom: 20mm;
+            left: 20mm;
+            right: 20mm;
+            display: flex;
+            justify-content: space-between;
+            font-size: 9px;
+            font-family: 'JetBrains Mono', monospace;
+            color: #475569;
+            border-top: 1px solid var(--border);
+            padding-top: 20px;
+        }
+
+        .indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+            background: var(--accent-primary);
+            box-shadow: 0 0 10px var(--accent-primary);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page">
+        <header class="header-top">
+            <div class="brand">
+                <div class="brand-logo"></div>
+                <div class="brand-text">SENTINEL<span>CORE</span></div>
+            </div>
+            <div class="telemetry">
+                SYSTEM STATUS: OPTIMAL<br>
+                AUTH_KEY: {{ data.org_id[:16] }}<br>
+                TIMESTAMP: {{ data.date }}
+            </div>
+        </header>
+
+        <section class="hero-title">
+            <h1>Executive<br>Intelligence</h1>
+            <div class="hero-sub">Infrastructure Oversight Audit</div>
+        </section>
+
+        <div class="main-metrics">
+            <div class="glass-panel">
+                <div class="panel-label">Prevent Score</div>
+                <div class="panel-value">{{ data.stats.risk_score }}</div>
+                <div class="panel-desc">Operational Integrity</div>
+            </div>
+            <div class="glass-panel magenta-accent">
+                <div class="panel-label">FAIR Valuation</div>
+                <div class="panel-value">${{ "{:,.0f}".format(data.fair_ale / 1000) }}k</div>
+                <div class="panel-desc">Proj. Risk Magnitude</div>
+            </div>
+            <div class="glass-panel">
+                <div class="panel-label">Asset Map</div>
+                <div class="panel-value">{{ data.stats.total_assets }}</div>
+                <div class="panel-desc">Tracked Entities</div>
+            </div>
+        </div>
+
+        <section class="ai-summary">
+            <div class="ai-header">
+                <span class="indicator"></span> Intelligence Synthesis
+            </div>
+            <div class="ai-content">
+                {{ data.ai_narrative }}
+            </div>
+        </section>
+
+        <section>
+            <div class="section-header">
+                <h2>Priority Remediation Targets</h2>
+                <div class="telemetry">TOP_CRITICAL_NODES</div>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Node Ident.</th>
+                        <th>Network Port</th>
+                        <th>System Class</th>
+                        <th>Threat Lvl</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for asset in data.assets[:5] %}
+                    <tr>
+                        <td><strong style="color: white">{{ asset.hostname }}</strong></td>
+                        <td style="font-family: 'JetBrains Mono'">{{ asset.ip_address }}</td>
+                        <td style="text-transform: uppercase; font-size: 11px;">{{ asset.type }}</td>
+                        <td>
+                            <span class="badge {% if asset.risk_score > 70 %}critical{% else %}secure{% endif %}">
+                                TRM: {{ asset.risk_score }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+        <footer class="footer">
+            <div>SENTINEL CORE // SECTOR_COMMAND_REPORT</div>
+            <div>PG_01 // INTELLIGENCE_A01</div>
+        </footer>
+    </div>
+
+    <!-- Page 2 -->
+    <div class="page" style="page-break-before: always;">
+        <header class="header-top">
+            <div class="brand">
+                <div class="brand-logo"></div>
+                <div class="brand-text">SENTINEL<span>CORE</span></div>
+            </div>
+            <div class="telemetry">
+                STRATEGIC ROADMAP<br>
+                CYCLE: {{ data.date[:7] }}
+            </div>
+        </header>
+
+        <section>
+            <div class="section-header">
+                <h2>Regulatory & Compliance Audit</h2>
+                <div class="telemetry">NIST_ISO_FRAMEWORK</div>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Control Reference</th>
+                        <th>Standard</th>
+                        <th>State</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in data.compliance[:12] %}
+                    <tr>
+                        <td style="font-family: 'JetBrains Mono'">[ {{ log.control_id }} ]</td>
+                        <td>{{ log.standard }}</td>
+                        <td>
+                            <span class="badge {% if log.status == 'compliant' %}secure{% else %}critical{% endif %}">
+                                {{ log.status }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+        <section style="margin-top: 80px;">
+            <div class="section-header">
+                <h2>Strategic Action Plan</h2>
+                <div class="telemetry">PRIORITY_QUEUES</div>
+            </div>
+            <div
+                style="background: rgba(255,255,255,0.02); border: 1px dashed var(--accent-secondary); border-radius: 20px; padding: 40px; border-left: 8px solid var(--accent-secondary);">
+                <div
+                    style="font-weight: 800; font-size: 18px; color: var(--accent-secondary); margin-bottom: 20px; text-transform: uppercase; letter-spacing: 1px;">
+                    Immediate Countermeasures</div>
+                <ul style="color: #cbd5e1; line-height: 2; padding-left: 20px;">
+                    <li>Resolve critical telemetry gaps in <strong>{{ data.assets[0].hostname }}</strong>.</li>
+                    <li>Synchronize FAIR risk valuation with cyber-insurance policy.</li>
+                    <li>Automate compliance logging for <strong>{{ data.compliance[0].standard }}</strong> framework.
+                    </li>
+                    <li>Conduct deep-packet inspection on legacy nodes.</li>
+                </ul>
+            </div>
+        </section>
+
+        <footer class="footer">
+            <div>CONFIDENTIAL // SENTINEL COMMAND ONLY</div>
+            <div>PG_02 // STRAT_PLAN_B02</div>
+        </footer>
+    </div>
+</body>
+
+</html>

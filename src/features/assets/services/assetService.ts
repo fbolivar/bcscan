@@ -1,6 +1,15 @@
 import { supabase } from '@/shared/lib/supabase';
 import { PostgrestError } from '@supabase/supabase-js';
 
+export interface AssetMetadata {
+    ports?: number[];
+    services?: string[];
+    shodan_tags?: string[];
+    vulns?: string[];
+    isp?: string;
+    asn?: string;
+}
+
 export interface Asset {
     id: string;
     organization_id: string;
@@ -11,7 +20,7 @@ export interface Asset {
     os_version: string;
     risk_score: number;
     last_seen: string;
-    metadata_jsonb: any;
+    metadata_jsonb: AssetMetadata;
     created_at: string;
 }
 

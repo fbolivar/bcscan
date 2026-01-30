@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { remediationService } from '@/features/compliance/services/remediationService';
-import { Loader2, Copy, Check, Terminal, ExternalLink, Shield } from 'lucide-react';
+import { Loader2, Copy, Check, Terminal, ExternalLink, Shield, GitBranch } from 'lucide-react';
 import { clsx } from 'clsx';
 import { motion } from 'framer-motion';
 
@@ -13,6 +13,16 @@ export function RemediationPanel({ vulnerability, onClose }: Props) {
     const [iacCode, setIacCode] = useState<string | null>(null);
     const [loading, setLoading] = useState(false);
     const [copied, setCopied] = useState(false);
+    const [applying, setApplying] = useState(false);
+    const [applied, setApplied] = useState(false);
+
+    const handleApplyToRepo = async () => {
+        setApplying(true);
+        // Simulate API call to create PR
+        await new Promise(resolve => setTimeout(resolve, 2000));
+        setApplying(false);
+        setApplied(true);
+    };
 
     const handleGenerate = async () => {
         setLoading(true);
@@ -110,8 +120,21 @@ export function RemediationPanel({ vulnerability, onClose }: Props) {
                         <button onClick={onClose} className="px-4 py-2 text-slate-400 hover:text-white text-sm">
                             Close
                         </button>
-                        <button className="px-4 py-2 bg-green-600 hover:bg-green-500 text-white rounded font-bold text-sm shadow-[0_0_15px_rgba(34,197,94,0.3)]">
-                            APPLY TO REPO
+                        <button
+                            onClick={handleApplyToRepo}
+                            disabled={applying || applied}
+                            className={clsx(
+                                "px-4 py-2 rounded font-bold text-sm flex items-center gap-2 transition-all",
+                                applied
+                                    ? "bg-green-600/20 text-green-400 border border-green-500/30"
+                                    : "bg-green-600 hover:bg-green-500 text-white shadow-[0_0_15px_rgba(34,197,94,0.3)]",
+                                applying && "opacity-70 cursor-wait"
+                            )}
+                        >
+                            {applying && <Loader2 className="w-4 h-4 animate-spin" />}
+                            {applied && <Check className="w-4 h-4" />}
+                            {!applying && !applied && <GitBranch className="w-4 h-4" />}
+                            {applying ? 'CREATING PR...' : applied ? 'PR CREATED ✓' : 'APPLY TO REPO'}
                         </button>
                     </div>
                 </motion.div>

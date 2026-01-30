@@ -6,6 +6,7 @@ import { AssetTable } from '@/features/assets/components/AssetTable';
 import { Asset, assetService } from '@/features/assets/services/assetService';
 import { useAuthStore } from '@/features/auth/store/authStore';
 import { AssetModal } from '@/features/assets/components/AssetModal';
+import { AssetDetailsModal } from '@/features/assets/components/AssetDetailsModal';
 import { Search, Plus, Filter, Download, ShieldAlert, Loader2 } from 'lucide-react';
 
 import { FairRiskCalculator } from '@/features/risk/components/FairRiskCalculator';
@@ -18,6 +19,7 @@ export default function InventoryPage() {
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [riskAsset, setRiskAsset] = useState<Asset | null>(null);
     const [scanAsset, setScanAsset] = useState<Asset | null>(null);
+    const [selectedAsset, setSelectedAsset] = useState<Asset | null>(null);
     const { organizationId } = useAuthStore();
 
     const fetchAssets = async () => {
@@ -43,6 +45,12 @@ export default function InventoryPage() {
     return (
         <div className="min-h-screen bg-black text-slate-100 p-6 space-y-8 relative">
             <div className="fixed inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(6,182,212,0.05)_0%,rgba(0,0,0,1)_70%)] -z-10" />
+
+            {/* Read-Only Details Modal */}
+            <AssetDetailsModal
+                asset={selectedAsset}
+                onClose={() => setSelectedAsset(null)}
+            />
 
             {/* Risk Assessment Modal */}
             {riskAsset && (
@@ -124,6 +132,7 @@ export default function InventoryPage() {
                                 assets={filteredAssets}
                                 onRiskAssessment={(asset) => setRiskAsset(asset)}
                                 onScan={(asset) => setScanAsset(asset)}
+                                onSelectAsset={(asset) => setSelectedAsset(asset)}
                             />
                         )}
                     </GlassCard>

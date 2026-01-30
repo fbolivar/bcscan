@@ -46,8 +46,10 @@ export default function MainLayout({
   return (
     <div className="flex min-h-screen bg-black">
       <Sidebar />
-      <main className="flex-1 ml-64 p-2 bg-black overflow-x-hidden">
-        {children}
+      <main className="flex-1 lg:ml-64 p-2 lg:p-6 bg-black overflow-x-hidden w-full transition-all duration-300">
+        <div className="max-w-[1600px] mx-auto w-full pt-16 lg:pt-0">
+          {children}
+        </div>
       </main>
     </div>
   );

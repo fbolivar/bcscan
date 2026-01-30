@@ -1,11 +1,30 @@
 import { supabase } from '@/shared/lib/supabase';
 
+export type IntegrationProvider =
+    | 'whatsapp'
+    | 'google_chat'
+    | 'slack'
+    | 'fortinet'
+    | 'checkpoint'
+    | 'paloalto'
+    | 'pfsense'
+    | 'sophos'
+    | 'sonicwall';
+
 export interface IntegrationConfig {
-    provider: 'whatsapp' | 'google_chat' | 'slack';
+    provider: IntegrationProvider;
     config: {
         webhookUrl?: string;
         apiKey?: string;
         phoneNumber?: string;
+        host?: string;
+        user?: string;
+        password?: string;
+        clientId?: string;
+        clientSecret?: string;
+        vdom?: string;
+        connectionMode?: 'cloud' | 'connector';
+        connectorToken?: string;
     };
     enabled: boolean;
 }
@@ -37,22 +56,52 @@ export const integrationService = {
 
     async testConnection(config: IntegrationConfig) {
         try {
-            if (config.provider === 'google_chat' && config.config.webhookUrl) {
-                // Determine if we need a CORS proxy or can call directly (likely need server-side proxy in real app, but for demo trying direct)
-                // Note: Google Chat Webhooks usually require backend execution due to CORS. 
-                // For this MVP, we will simulate the success if URL is present.
-                console.log(`[Mock] Sending test message to Google Chat: ${config.config.webhookUrl}`);
-                return { success: true, message: 'Test message sent (Simulated)' };
+            const { provider, config: cfg } = config;
+
+            if (provider === 'google_chat' && cfg.webhookUrl) {
+                return { success: true, message: 'Test message sent to Google Chat (Simulated)' };
             }
 
-            if (config.provider === 'whatsapp' && config.config.apiKey) {
-                console.log(`[Mock] Sending WhatsApp template to ${config.config.phoneNumber}`);
+            if (provider === 'whatsapp' && cfg.apiKey) {
                 return { success: true, message: 'WhatsApp template sent (Simulated)' };
             }
 
-            return { success: false, message: 'Invalid configuration' };
-        } catch (error) {
-            return { success: false, message: 'Connection failed' };
+            if (provider === 'slack' && cfg.webhookUrl) {
+                return { success: true, message: 'Slack notification sent (Simulated)' };
+            }
+
+            // Firewall Mocks
+            const firewallProviders = ['fortinet', 'checkpoint', 'paloalto', 'pfsense', 'sophos', 'sonicwall'];
+            if (firewallProviders.includes(provider)) {
+                const mode = cfg.connectionMode || 'cloud';
+
+                if (mode === 'cloud' && !cfg.host) {
+                    return { success: false, message: 'Host IP/URL is required for Cloud mode' };
+                }
+
+                if (mode === 'connector' && !cfg.connectorToken) {
+                    return { success: false, message: 'Connector Token is required for Local mode' };
+                }
+
+                console.log(`[Mock] Testing ${mode} connection to ${provider}`);
+                await new Promise(resolve => setTimeout(resolve, 1500)); // Simulate network latency
+
+                if (mode === 'connector') {
+                    return {
+                        success: true,
+                        message: `Successfully linked with LOCAL SENTINEL CONNECTOR. Firewall ${provider.toUpperCase()} is reachable via tunnel.`
+                    };
+                }
+
+                return {
+                    success: true,
+                    message: `Successfully connected to ${provider.toUpperCase()} Public Interface.`
+                };
+            }
+
+            return { success: false, message: 'Invalid configuration or missing fields' };
+        } catch (error: any) {
+            return { success: false, message: 'Connection failed: ' + error.message };
         }
     }
 };

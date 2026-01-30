@@ -30,7 +30,7 @@ export function SeverityDonut({ counts }: Props) {
     }
 
     return (
-        <div className="w-full h-full">
+        <div className="w-full" style={{ height: 220 }}>
             <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
                 <PieChart>
                     <Pie
@@ -60,7 +60,7 @@ export function SeverityDonut({ counts }: Props) {
                     <Legend
                         verticalAlign="bottom"
                         height={36}
-                        formatter={(value) => <span className="text-slate-300 capitalize text-sm">{value}</span>}
+                        formatter={(value) => <span className="text-slate-300 capitalize text-[10px] font-mono font-bold tracking-tight">{value}</span>}
                     />
                 </PieChart>
             </ResponsiveContainer>

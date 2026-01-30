@@ -11,11 +11,12 @@ interface GlassCardProps {
     className?: string;
     glowColor?: 'cyan' | 'magenta' | 'lime' | 'amber';
     title?: string;
+    noPadding?: boolean;
     onClose?: () => void;
     onClick?: () => void;
 }
 
-export function GlassCard({ children, className, glowColor = 'cyan', title, onClose, onClick }: GlassCardProps) {
+export function GlassCard({ children, className, glowColor = 'cyan', title, noPadding = false, onClose, onClick }: GlassCardProps) {
     const glowStyles = {
         cyan: 'shadow-[0_0_15px_rgba(6,182,212,0.15)] border-cyan-500/20',
         magenta: 'shadow-[0_0_15px_rgba(217,70,239,0.15)] border-magenta-500/20',
@@ -44,9 +45,9 @@ export function GlassCard({ children, className, glowColor = 'cyan', title, onCl
                 glowColor === 'amber' && "from-amber-500/50 to-transparent",
             )} />
 
-            <div className="relative z-10 p-4">
+            <div className={cn("relative z-10", !noPadding && "p-4")}>
                 {title && (
-                    <div className="mb-4 flex items-center justify-between">
+                    <div className={cn("flex items-center justify-between", !noPadding ? "mb-4" : "p-4 mb-0")}>
                         <h3 className="text-xs font-mono uppercase tracking-[0.2em] text-slate-400">
                             {title}
                         </h3>

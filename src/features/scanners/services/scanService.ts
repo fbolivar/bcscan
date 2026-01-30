@@ -47,12 +47,51 @@ export const scanService = {
 
         if (error) throw error;
 
-        // 2. Trigger Worker (Simulated via API call or just log for now)
-        // In real architecture: await fetch('http://worker-api/start', { body: JSON.stringify(job) })
-        console.log(`[Orchestrator] Job ${job.id} created for ${scanner}. Dispatching to Celery...`);
+        console.log(`[Orchestrator] Job ${job.id} created for ${scanner}. Dispatching...`);
+
+        // 2. DIRECT EXECUTION MODE - Call API route
+        try {
+            const { data: asset } = await supabase
+                .from('assets')
+                .select('ip_address')
+                .eq('id', assetId)
+                .single();
+
+            if (asset?.ip_address) {
+                // Call the scan API endpoint
+                const response = await fetch('/api/scan', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ assetId, organizationId })
+                });
+
+                const result = await response.json();
+
+                // Update job status based on result
+                await supabase
+                    .from('scan_jobs')
+                    .update({
+                        status: result.success ? 'completed' : 'failed',
+                        completed_at: new Date().toISOString(),
+                        result_summary: result.success
+                            ? `Scan complete. Ports: ${result.data?.ports?.length || 0}, Vulns: ${result.data?.vulns?.length || 0}`
+                            : result.error
+                    })
+                    .eq('id', job.id);
+
+                console.log(`[Orchestrator] Job ${job.id} completed.`);
+            }
+        } catch (execError) {
+            console.error('[Orchestrator] Direct execution failed:', execError);
+            await supabase
+                .from('scan_jobs')
+                .update({ status: 'failed', completed_at: new Date().toISOString() })
+                .eq('id', job.id);
+        }
 
         return job;
     },
+
 
     async getJobs(organizationId: string) {
         return supabase

@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Asset } from '../services/assetService';
 import { GlassCard } from '@/shared/components/cyberpunk/GlassCard';
 import {
@@ -10,9 +10,62 @@ import {
     Cpu,
     ShieldAlert,
     ExternalLink,
-    ChevronRight
+    ChevronRight,
+    Loader2
 } from 'lucide-react';
 import { clsx } from 'clsx';
+import { useAuthStore } from '@/features/auth/store/authStore';
+
+// Quick Scan Button Component - calls /api/scan directly
+function QuickScanButton({ asset }: { asset: Asset }) {
+    const [scanning, setScanning] = useState(false);
+    const [result, setResult] = useState<'success' | 'error' | null>(null);
+    const { organizationId } = useAuthStore();
+
+    const handleQuickScan = async (e: React.MouseEvent) => {
+        e.stopPropagation();
+        if (!organizationId) return;
+
+        setScanning(true);
+        setResult(null);
+
+        try {
+            const response = await fetch('/api/scan', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ assetId: asset.id, organizationId })
+            });
+
+            const data = await response.json();
+            setResult(data.success ? 'success' : 'error');
+
+            // Auto-reset after 3 seconds
+            setTimeout(() => setResult(null), 3000);
+        } catch {
+            setResult('error');
+            setTimeout(() => setResult(null), 3000);
+        } finally {
+            setScanning(false);
+        }
+    };
+
+    return (
+        <button
+            onClick={handleQuickScan}
+            disabled={scanning}
+            className={clsx(
+                "px-2 py-1 rounded text-[10px] transition-all font-bold flex items-center gap-1",
+                scanning && "bg-cyan-500/30 text-cyan-300 cursor-wait",
+                result === 'success' && "bg-lime-500/20 text-lime-400 border border-lime-500/30",
+                result === 'error' && "bg-red-500/20 text-red-400 border border-red-500/30",
+                !scanning && !result && "bg-cyan-500/10 border border-cyan-500/20 text-cyan-500 hover:bg-cyan-500 hover:text-white"
+            )}
+        >
+            {scanning && <Loader2 className="w-3 h-3 animate-spin" />}
+            {scanning ? 'SCANNING...' : result === 'success' ? '✓ DONE' : result === 'error' ? '✗ ERROR' : 'SCAN'}
+        </button>
+    );
+}
 
 interface AssetTableProps {
     assets: Asset[];
@@ -20,6 +73,7 @@ interface AssetTableProps {
     onRiskAssessment?: (asset: Asset) => void;
     onScan?: (asset: Asset) => void;
 }
+
 
 export function AssetTable({ assets, onSelectAsset, onRiskAssessment, onScan }: AssetTableProps) {
     const getIcon = (type: string) => {
@@ -91,12 +145,7 @@ export function AssetTable({ assets, onSelectAsset, onRiskAssessment, onScan }: 
                             </td>
                             <td className="px-4 py-3 last:rounded-r-lg text-right">
                                 <div className="flex justify-end gap-2">
-                                    <button
-                                        onClick={(e) => { e.stopPropagation(); onScan?.(asset); }}
-                                        className="px-2 py-1 bg-cyan-500/10 border border-cyan-500/20 text-cyan-500 rounded text-[10px] hover:bg-cyan-500 hover:text-white transition-all font-bold"
-                                    >
-                                        SCAN
-                                    </button>
+                                    <QuickScanButton asset={asset} />
                                     <button
                                         onClick={(e) => { e.stopPropagation(); onRiskAssessment?.(asset); }}
                                         className="px-2 py-1 bg-amber-500/10 border border-amber-500/20 text-amber-500 rounded text-[10px] hover:bg-amber-500 hover:text-white transition-all font-bold"

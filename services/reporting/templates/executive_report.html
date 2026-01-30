@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Reporte Ejecutivo Sentinel</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Roboto+Mono:wght@400;700&display=swap');
+
+        :root {
+            --bg-dark: #020617;
+            --accent-cyan: #06b6d4;
+            --accent-magenta: #d946ef;
+            --text-slate: #94a3b8;
+            --border-white: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: #f8fafc;
+            margin: 0;
+            padding: 0;
+            line-height: 1.5;
+        }
+
+        .page {
+            width: 210mm;
+            min-height: 297mm;
+            padding: 20mm;
+            margin: auto;
+            background: var(--bg-dark);
+            box-sizing: border-box;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Decorative Background elements */
+        .page::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-magenta));
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            border-bottom: 2px solid var(--border-white);
+            padding-bottom: 20px;
+            margin-bottom: 40px;
+        }
+
+        .logo {
+            font-weight: 800;
+            font-size: 24px;
+            letter-spacing: -1px;
+            color: white;
+        }
+
+        .logo span {
+            color: var(--accent-cyan);
+        }
+
+        .report-meta {
+            text-align: right;
+            font-family: 'Roboto Mono', monospace;
+            font-size: 10px;
+            color: var(--text-slate);
+            text-transform: uppercase;
+        }
+
+        h1 {
+            font-size: 48px;
+            font-weight: 800;
+            margin: 0;
+            letter-spacing: -2px;
+            line-height: 1;
+            text-transform: uppercase;
+        }
+
+        .subtitle {
+            font-family: 'Roboto Mono', monospace;
+            color: var(--accent-magenta);
+            font-size: 12px;
+            margin-top: 10px;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 40px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-white);
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        .stat-label {
+            font-size: 10px;
+            color: var(--text-slate);
+            text-transform: uppercase;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 800;
+            font-family: 'Roboto Mono', monospace;
+        }
+
+        .cyan { color: var(--accent-cyan); }
+        .magenta { color: var(--accent-magenta); }
+
+        .narrative-box {
+            margin-top: 40px;
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.05), rgba(217, 70, 239, 0.05));
+            border-left: 4px solid var(--accent-cyan);
+            padding: 30px;
+            border-radius: 0 12px 12px 0;
+        }
+
+        .narrative-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: var(--accent-cyan);
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .narrative-content {
+            font-size: 15px;
+            color: #cbd5e1;
+            font-family: 'Inter', sans-serif;
+            font-weight: 400;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 800;
+            margin-top: 60px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--accent-magenta);
+            padding-left: 15px;
+            text-transform: uppercase;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th {
+            text-align: left;
+            font-size: 10px;
+            color: var(--text-slate);
+            text-transform: uppercase;
+            padding: 10px;
+            border-bottom: 1px solid var(--border-white);
+        }
+
+        td {
+            padding: 15px 10px;
+            font-size: 13px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+        }
+
+        .badge {
+            font-size: 10px;
+            padding: 2px 8px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+
+        .badge-critical { background: rgba(217, 70, 239, 0.2); color: var(--accent-magenta); }
+        .badge-high { background: rgba(245, 158, 11, 0.2); color: #f59e0b; }
+        .badge-compliant { background: rgba(34, 197, 94, 0.2); color: #22c55e; }
+
+        footer {
+            position: absolute;
+            bottom: 20mm;
+            left: 20mm;
+            right: 20mm;
+            font-family: 'Roboto Mono', monospace;
+            font-size: 9px;
+            color: var(--text-slate);
+            display: flex;
+            justify-content: space-between;
+            border-top: 1px solid var(--border-white);
+            padding-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <header>
+            <div class="logo">SENTINEL<span>.AI</span></div>
+            <div class="report-meta">
+                Ref: #EX-{{ data.date.replace(' ', '-') }}<br>
+                Org ID: {{ data.org_id[:8] }}...<br>
+                Generated: {{ data.date }}
+            </div>
+        </header>
+
+        <h1>Executive Risk<br>Scorecard</h1>
+        <div class="subtitle">Strategic Infrastructure Audit</div>
+
+        <div class="grid">
+            <div class="stat-card">
+                <div class="stat-label">PREVENT Score</div>
+                <div class="stat-value cyan">{{ data.stats.risk_score }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Financial Risk (FAIR)</div>
+                <div class="stat-value magenta">${{ "{:,.0f}".format(data.fair_ale) }}</div>
+                <div class="stat-label" style="font-size: 8px; margin-top: 5px;">Projected ALE (USD)</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Critical Assets</div>
+                <div class="stat-value">{{ data.stats.total_assets }}</div>
+            </div>
+        </div>
+
+        <div class="narrative-box">
+            <div class="narrative-title">
+                <span>[⚡]</span> Analyst AI Strategic Summary
+            </div>
+            <div class="narrative-content">
+                {{ data.ai_narrative }}
+            </div>
+        </div>
+
+        <div class="section-title">Critical Vulnerabilities</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Host</th>
+                    <th>IP Address</th>
+                    <th>Type</th>
+                    <th>Risk Factor</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for asset in data.assets[:5] %}
+                <tr>
+                    <td><strong>{{ asset.hostname }}</strong></td>
+                    <td style="font-family: 'Roboto Mono'">{{ asset.ip_address }}</td>
+                    <td style="text-transform: capitalize;">{{ asset.type }}</td>
+                    <td>
+                        <span class="badge {% if asset.risk_score > 70 %}badge-critical{% elif asset.risk_score > 40 %}badge-high{% else %}badge-compliant{% endif %}">
+                            Score: {{ asset.risk_score }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <footer>
+            <div>SENTINEL CORE v2.5 // CLASSIFIED</div>
+            <div>PAGE 01</div>
+        </footer>
+    </div>
+
+    <!-- Page 2 Placeholder -->
+    <div class="page" style="page-break-before: always;">
+        <header>
+            <div class="logo">SENTINEL<span>.AI</span></div>
+            <div class="report-meta">Compliance & Roadmap</div>
+        </header>
+
+        <div class="section-title">Compliance Status (NIST / CIS)</div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Control ID</th>
+                    <th>Standard</th>
+                    <th>Requirement</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in data.compliance[:8] %}
+                <tr>
+                    <td style="font-family: 'Roboto Mono'">{{ log.control_id }}</td>
+                    <td>{{ log.standard }}</td>
+                    <td style="font-size: 11px;">{{ log.evidence_jsonb.get('check', 'Security Control Audit') }}</td>
+                    <td>
+                        <span class="badge {% if log.status == 'compliant' %}badge-compliant{% else %}badge-critical{% endif %}">
+                            {{ log.status }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div style="margin-top: 40px; padding: 20px; border: 1px dashed var(--accent-magenta); border-radius: 12px;">
+            <div class="narrative-title" style="color: var(--accent-magenta);">Recommended Roadmap</div>
+            <ul style="font-size: 13px; color: #94a3b8; padding-left: 20px;">
+                <li>Prioritize remediation on <strong>{{ data.assets[0].hostname }}</strong> due to critical risk exposure.</li>
+                <li>Audit compliance gaps in control <strong>{{ data.compliance[0].control_id }}</strong> before next cycle.</li>
+                <li>Review FAIR financial projections to adjust cyber-insurance premiums.</li>
+            </ul>
+        </div>
+
+        <footer>
+            <div>AUTOMATED SOAR AUDIT // PREVENT-AI</div>
+            <div>PAGE 02</div>
+        </footer>
+    </div>
+</body>
+</html>

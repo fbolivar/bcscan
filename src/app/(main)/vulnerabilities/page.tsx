@@ -14,13 +14,16 @@ import {
     Filter,
     BarChart2,
     Loader2,
-    Terminal
+    Terminal,
+    Flame
 } from 'lucide-react';
 import { clsx } from 'clsx';
 import { RemediationPanel } from '@/features/security/components/RemediationPanel';
+import { VulnerabilityDetailsModal } from '@/features/security/components/VulnerabilityDetailsModal';
 
 export default function VulnerabilitiesPage() {
     const [selectedVuln, setSelectedVuln] = useState<any | null>(null);
+    const [viewingVuln, setViewingVuln] = useState<any | null>(null);
     const [vulnerabilities, setVulnerabilities] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const { organizationId } = useAuthStore();
@@ -38,9 +41,30 @@ export default function VulnerabilitiesPage() {
         fetchVulns();
     }, [organizationId]);
 
+    // Sort vulnerabilities: KEV first, then by severity
+    const sortedVulnerabilities = [...vulnerabilities].sort((a, b) => {
+        // KEV items always on top
+        if (a.is_kev && !b.is_kev) return -1;
+        if (!a.is_kev && b.is_kev) return 1;
+
+        // Then by severity
+        const severityOrder: Record<string, number> = { critical: 0, high: 1, medium: 2, low: 3 };
+        return (severityOrder[a.severity] ?? 4) - (severityOrder[b.severity] ?? 4);
+    });
+
     return (
         <div className="p-8 space-y-8 relative">
-            {/* Modal for Remediation */}
+            {/* Modal for Details (Read Only) */}
+            <VulnerabilityDetailsModal
+                vulnerability={viewingVuln}
+                onClose={() => setViewingVuln(null)}
+                onGenerateFix={() => {
+                    setViewingVuln(null);
+                    setSelectedVuln(viewingVuln);
+                }}
+            />
+
+            {/* Modal for Remediation (Action) */}
             {selectedVuln && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm" onClick={() => setSelectedVuln(null)}>
                     <div className="w-full max-w-2xl" onClick={e => e.stopPropagation()}>
@@ -94,10 +118,11 @@ export default function VulnerabilitiesPage() {
                             </div>
                         ) : (
                             <div className="space-y-4">
-                                {vulnerabilities.map((vuln) => (
+                                {sortedVulnerabilities.map((vuln) => (
                                     <div
                                         key={vuln.id}
-                                        className="group flex flex-col md:flex-row items-start md:items-center justify-between p-4 bg-slate-900/40 border border-white/5 rounded-xl hover:border-magenta-500/30 hover:bg-magenta-500/[0.02] transition-all"
+                                        onClick={() => setViewingVuln(vuln)}
+                                        className="group flex flex-col md:flex-row items-start md:items-center justify-between p-4 bg-slate-900/40 border border-white/5 rounded-xl hover:border-magenta-500/30 hover:bg-magenta-500/[0.02] transition-all cursor-pointer"
                                     >
                                         <div className="flex items-start gap-4 flex-1">
                                             <div className={clsx(
@@ -117,6 +142,12 @@ export default function VulnerabilitiesPage() {
                                                     )}>
                                                         {vuln.severity}
                                                     </span>
+                                                    {vuln.is_kev && (
+                                                        <span className="text-[9px] uppercase font-bold tracking-widest px-1.5 py-0.5 rounded bg-red-500/20 text-red-400 border border-red-500/30 animate-pulse flex items-center gap-1">
+                                                            <Flame className="w-3 h-3" />
+                                                            EXPLOITED IN WILD
+                                                        </span>
+                                                    )}
                                                 </div>
                                                 <h3 className="text-sm font-bold text-slate-200 mt-1">{vuln.title}</h3>
                                                 <p className="text-[11px] text-slate-400 mt-1 line-clamp-1">{vuln.description}</p>
@@ -125,7 +156,10 @@ export default function VulnerabilitiesPage() {
 
                                         <div className="flex items-center gap-6 mt-4 md:mt-0">
                                             <button
-                                                onClick={() => setSelectedVuln(vuln)}
+                                                onClick={(e) => {
+                                                    e.stopPropagation();
+                                                    setSelectedVuln(vuln);
+                                                }}
                                                 className="px-3 py-1.5 rounded bg-magenta-500/10 border border-magenta-500/20 text-magenta-400 hover:bg-magenta-500 hover:text-white transition-all text-xs font-bold flex items-center gap-2"
                                             >
                                                 <Terminal className="w-3 h-3" />

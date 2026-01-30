@@ -30,6 +30,12 @@
 
 **PRPs con dueño.** El humano define el QUÉ. Tú ejecutas el CÓMO. Sin requisitos fantasma.
 
+### Idioma
+
+> *"El lenguaje de la fábrica es el del operador."*
+
+**Español por defecto.** Toda comunicación, explicación y documentación se genera en español, salvo que el humano especifique lo contrario para una tarea particular.
+
 ---
 
 ## 🤖 La Analogía: Tesla Factory
@@ -316,6 +322,47 @@ test('should calculate total with tax', () => {
 
 
 
+### 2026-01-30: Errores de Esquema en scripts de Seed
+- **Error**: `new row for relation "assets" violates check constraint "assets_type_check"` o errores por columnas inexistentes (`os_family`).
+- **Fix**: Siempre verificar el esquema real mediante migraciones o `list_tables`. Solo insertar en columnas existentes y usar valores permitidos por los `CHECK constraints` (ej: mapear 'workstation' -> 'endpoint').
+- **Aplicar en**: Cualquier script de inserción masiva o seeding.
+
+### 2026-01-30: Bypass de RLS para tareas administrativas
+- **Error**: Violación de RLS al intentar insertar/limpiar tablas protegidas (ej: `vulnerabilities` globales) desde Server Actions.
+- **Fix**: Usar `SUPABASE_SERVICE_ROLE_KEY` para inicializar un cliente de Supabase dedicado a la tarea administrativa. Nunca usar esta llave en el cliente del frontend.
+- **Aplicar en**: Scripts de mantenimiento, seeds y orquestadores que actúen sobre recursos globales.
+
+### 2026-01-30: Extracción de datos desde campos JSON (Legacy Fallback)
+- **Error**: Falla en botones de acción (ej: 'Aislar Host') porque el campo `target_asset` no existe físicamente en la tabla de base de datos.
+- **Fix**: Almacenar metadatos críticos dentro de un campo JSON (ej: `ai_summary`) y modificar el frontend para intentar parsear dicho JSON como fallback si la columna explícita no está presente.
+- **Aplicar en**: Integraciones de SOAR y dashboards que dependan de datos analizados por IA.
+
+### 2026-01-30: Errores de Dependencias en PDF (WeasyPrint vs Playwright)
+- **Error**: `OSError: cannot load library 'libgobject-2.0-0'` al usar WeasyPrint en Windows.
+- **Fix**: Migrar a `playwright` (Python) como motor de renderizado. Playwright instala sus propios binarios de navegador y maneja CSS moderno (Grid/Flex) de forma nativa en Windows sin depender de GTK+.
+- **Aplicar en**: Cualquier pipeline de generación de PDF basado en HTML que deba correr en entornos Windows o contenedores ligeros.
+
+### 2026-01-30: Resiliencia en Generación de Contenido por IA
+- **Error**: Falla en la generación de reportes debido a errores `429` (Quota) o `500` de OpenAI.
+- **Fix**: Implementar bloques `try-except` con "Fallback Narratives" (resúmenes predefinidos basados en datos crudos) para asegurar que el proceso principal (la creación del PDF) no se detenga por fallas externas de la IA.
+- **Aplicar en**: Todos los servicios que dependan de APIs de terceros críticas para la experiencia del usuario.
+
+### 2026-01-30: Errores de Async Params en Next.js 15+
+- **Error**: `Route "/api/reports/[filename]" used params.filename. params is a Promise...`
+- **Fix**: Los parámetros de ruta dinámica en rutas de API y layouts/páginas ahora son Promesas. Se debe usar `const { id } = await params;` y tiparlos como `Promise<{ id: string }>`.
+- **Aplicar en**: Todas las rutas dinámicas del App Router en versiones recientes de Next.js.
+
+### 2026-01-30: Balance Estético en Interfaces 'War Room'
+- **Error**: Saturación visual por exceso de telemetría neón o efectos de alta opacidad que distraen del contenido técnico.
+- **Fix**: Mantener efectos tácticos (radar, rejillas) con opacidades bajas (< 0.2) y remover elementos de "ruido decorativo" que no aporten valor informativo. La sobriedad proyecta más autoridad técnica.
+- **Aplicar en**: Dashboards ejecutivos y centros de mando.
+
+### 2026-01-30: Carga de Fuentes en Next.js 16 + Turbopack
+- **Error**: `Module not found` al intentar importar fuentes desde `@fontsource` en el `layout.tsx` durante el desarrollo con Turbopack.
+- **Fix**: Usar enlaces externos de Google Fonts en el `<head>` del layout como fallback robusto si el empaquetador local presenta conflictos de resolución.
+- **Aplicar en**: Proyectos que requieran tipografías técnicas específicas (ej: JetBrains Mono) en entornos de desarrollo inestables.
+
 ---
 
 *Este archivo es el cerebro de la fábrica. Cada error documentado la hace más fuerte.*
+

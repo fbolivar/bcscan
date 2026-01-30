@@ -72,6 +72,7 @@ export default function IntegrationsPage() {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 {/* Manager */}
                 <GlassCard title="CONFIGURE WEBHOOKS" glowColor="cyan">
+                    {/* ... existing webhook content ... */}
                     <div className="space-y-4 py-4">
                         <div className="flex gap-4">
                             <select
@@ -134,8 +135,18 @@ export default function IntegrationsPage() {
                     </div>
                 </GlassCard>
 
-                {/* Instructions */}
+                {/* Instructions & Demo Config */}
                 <div className="space-y-6">
+                    {/* Demo Config Card */}
+                    <GlassCard title="DEMO MODE / RESET" glowColor="magenta">
+                        <div className="p-4 space-y-4">
+                            <p className="text-xs text-rose-400 font-mono">
+                                <span className="font-bold">WARNING:</span> This action will WIPE all existing data (Assets, Incidents, Vulnerabilities) and seed the database with "Cyberpunk" demo data.
+                            </p>
+                            <DemoResetButton organizationId={organizationId || ''} />
+                        </div>
+                    </GlassCard>
+
                     <div className="bg-slate-900/50 p-6 rounded-xl border border-dashed border-slate-700">
                         <h3 className="font-bold text-slate-300 mb-2">How it works</h3>
                         <ul className="text-sm text-slate-500 space-y-2 list-disc pl-4">
@@ -163,5 +174,40 @@ export default function IntegrationsPage() {
                 </div>
             </div>
         </div>
+    );
+}
+
+function DemoResetButton({ organizationId }: { organizationId: string }) {
+    const [loading, setLoading] = React.useState(false);
+
+    const handleReset = async () => {
+        if (!confirm('Are you SUPER SURE? This will delete all data.')) return;
+        setLoading(true);
+        try {
+            const { seedDemoData } = await import('../actions/seedDemoData');
+            const res = await seedDemoData(organizationId);
+            if (res.success) {
+                alert('System Reset Complete. Welcome to Night City.');
+                window.location.reload();
+            } else {
+                alert('Reset Failed: ' + JSON.stringify(res.error));
+            }
+        } catch (e) {
+            console.error(e);
+            alert('Error invoking reset action');
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    return (
+        <button
+            onClick={handleReset}
+            disabled={loading || !organizationId}
+            className="w-full bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 border border-rose-500/50 font-bold py-3 px-4 rounded transition-all flex items-center justify-center gap-2"
+        >
+            {loading ? <span className="animate-spin">⚙️</span> : <Trash2 className="w-4 h-4" />}
+            {loading ? 'RESETTING...' : 'RESET & SEED DEMO DATA'}
+        </button>
     );
 }

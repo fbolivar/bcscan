@@ -1,0 +1,31 @@
+# PREVENT-AI Sentinel - Python Workers Dependencies
+# =================================================
+# Instalar con: pip install -r requirements.txt
+
+# Supabase Client (Database + Auth)
+supabase>=2.0.0
+
+# Environment Variables
+python-dotenv>=1.0.0
+
+# Apprise - Universal Notification Library
+# Supports: Slack, Teams, Discord, Telegram, Email, WhatsApp, etc.
+apprise>=1.7.0
+
+# PDF Generation (Playwright-based for Windows compatibility)
+playwright>=1.40.0
+
+# HTML Templating
+jinja2>=3.1.0
+
+# OpenAI API (For AI narratives and remediation)
+openai>=1.0.0
+
+# HTTP Requests (Used by various integrations)
+httpx>=0.24.0
+
+# Date handling
+python-dateutil>=2.8.0
+
+# Type hints support
+typing-extensions>=4.0.0
